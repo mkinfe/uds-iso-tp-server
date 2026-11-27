@@ -1,0 +1,7 @@
+build/
+build-*/
+corpus/
+.vscode/
+__pycache__/
+*.exe
+*.o

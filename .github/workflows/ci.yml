@@ -1,0 +1,52 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        compiler: [gcc, clang]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Configure
+        run: cmake -S . -B build -DCMAKE_C_COMPILER=${{ matrix.compiler }} -DUDS_SANITIZE=ON -DPython3_EXECUTABLE=$(which python)
+      - name: Build (library, tests, tools, SocketCAN example)
+        run: cmake --build build
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  libfuzzer:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build fuzz targets
+        run: |
+          cmake -S . -B build -DCMAKE_C_COMPILER=clang -DUDS_LIBFUZZER=ON
+          cmake --build build
+      - name: Fuzz UDS server (60 s)
+        run: |
+          mkdir -p corpus/uds
+          build/fuzz_uds_random --write-seed corpus/uds/flash_session
+          build/fuzz_uds corpus/uds -max_total_time=60 -max_len=2048
+      - name: Fuzz ISO-TP (60 s)
+        run: |
+          mkdir -p corpus/isotp
+          build/fuzz_isotp_random --write-seed corpus/isotp/round_trip
+          build/fuzz_isotp corpus/isotp -max_total_time=60 -max_len=2048
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install cppcheck
+        run: sudo apt-get update && sudo apt-get install -y cppcheck
+      - name: cppcheck
+        run: cppcheck --std=c11 --enable=warning,portability --error-exitcode=1 --inline-suppr -I include -I src src tools
