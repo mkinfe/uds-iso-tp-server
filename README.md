@@ -141,7 +141,7 @@ ctest --test-dir build --output-on-failure
 The simulated flash rejects programming a byte twice without an erase, so every test also checks
 that no retry or error path writes flash twice.
 
-Line coverage of the library by the test suite: ISO-TP 99 %, UDS server 96 %, HMAC / CRC 100 %.
+Line coverage of the library by the test suite: ISO-TP 99 %, UDS server 99 %, HMAC / CRC 100 %.
 
 **Mutation check.** Ten deliberate bugs were put into the server one at a time (security check
 removed from erase / download / DID write, unlock kept after a session change, repeated block

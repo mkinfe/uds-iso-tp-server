@@ -457,7 +457,7 @@ static void test_download_sequence(void)
     CHECK(is_nrc(0x36u, UDS_NRC_WRONG_BLOCK_SEQUENCE_COUNTER));
     transfer(2u, &image[256], 256u);
     CHECK(is_pos(0x36u));
-    transfer(3u, &image[512], 89u);
+    transfer(3u, &image[511], 89u); /* data is irrelevant, only the length is checked */
     CHECK(is_nrc(0x36u, UDS_NRC_TRANSFER_DATA_SUSPENDED)); /* more than announced */
     transfer(3u, &image[512], 88u);
     CHECK(is_pos(0x36u));
